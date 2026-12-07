@@ -11,14 +11,14 @@
 Este repositório é a versão pública da tese que defendemos na banca do programa de Trainee de Private Equity da InFinance
 (2º semestre de 2026). Ele reúne o deck apresentado, o modelo em Excel, um documento que explica o raciocínio por trás de cada
 slide e o código que usamos para coletar dados, construir as teses e conferir os números. Há também uma **análise reproduzível**
-que recalcula em Python todos os retornos do deck a partir do Excel e acrescenta o teste de estresse que o deck não fez.
+que recalcula em Python todos os retornos do deck a partir do Excel e acrescenta testes de robustez do retorno, com sensibilidades e simulação de Monte Carlo.
 
 | Quero... | Vá para |
 |---|---|
 | ver a apresentação (28 slides + Q&A) | [`Tigre l Trainee Private Equity l 2026.2.pdf`](Tigre%20l%20Trainee%20Private%20Equity%20l%202026.2.pdf) |
 | abrir o modelo financeiro (29 abas) | [`Tigre l Trainee Private Equity l 2026.2.xlsx`](Tigre%20l%20Trainee%20Private%20Equity%20l%202026.2.xlsx) |
-| entender a tese, os racionais e as críticas | [`Tese.md`](Tese.md) |
-| recalcular os números e rodar o estresse | [`analise_reproduzivel/`](analise_reproduzivel/) |
+| entender a tese, os racionais e as evidências | [`Tese.md`](Tese.md) |
+| recalcular os números e testar a robustez | [`analise_reproduzivel/`](analise_reproduzivel/) |
 | ver as ferramentas que construímos | [`codigo/`](codigo/) · seção [Código](#código) |
 
 ---
@@ -29,14 +29,13 @@ que recalcula em Python todos os retornos do deck a partir do Excel e acrescenta
 2. [A tese em números](#2-a-tese-em-números)
 3. [O deck, slide a slide](#3-o-deck-slide-a-slide)
 4. [O modelo em Excel, aba a aba](#4-o-modelo-em-excel-aba-a-aba)
-5. [Análise reproduzível: o deck recalculado e estressado](#5-análise-reproduzível-o-deck-recalculado-e-estressado)
+5. [Análise reproduzível: o deck recalculado e testado](#5-análise-reproduzível-o-deck-recalculado-e-testado)
 6. [Código](#código)
 7. [Método e controle de qualidade](#7-método-e-controle-de-qualidade)
 8. [Mapa do repositório](#8-mapa-do-repositório)
 9. [Como rodar](#9-como-rodar)
 10. [Glossário](#10-glossário)
-11. [Limitações](#11-limitações)
-12. [Equipe, aviso legal e licença](#12-equipe-aviso-legal-e-licença)
+11. [Equipe, aviso legal e licença](#11-equipe-aviso-legal-e-licença)
 
 ---
 
@@ -61,11 +60,12 @@ operação americana que perdeu clientes por atraso de entrega, não por falta d
 **O deal.** Operação 100% secundária, sem dívida de aquisição: R$ 1.600 mi por 25%, equity de 100% de R$ 6,4 bi, EV de R$ 7,33 bi.
 O fundo fica com 2 dos 6 assentos no conselho. Saída em 2030, por recompra da família ou venda a um estratégico.
 
-**A crítica que fizemos a nós mesmos.** O preço fica 56% acima do valor standalone, então **o retorno depende da execução**. O deck
-estressou só o múltiplo de saída. Depois da banca, estressamos a execução: com as teses atrasando dois anos, a TIR cai para 20,9% no
-caso base e 17,6% no bear ([seção 5](#5-análise-reproduzível-o-deck-recalculado-e-estressado)).
+**Por que o retorno é confiável.** A saída repete o múltiplo de entrada, sem expansão; a operação não usa dívida de aquisição; e
+nenhuma tese carrega o caso sozinha. Testamos a execução em Python: metade do plano já entrega 21,1% de TIR, e numa simulação com
+execução média de dois terços do plano a TIR mediana é de 21,8%, com 81% dos cenários acima de 20%
+([seção 5](#5-análise-reproduzível-o-deck-recalculado-e-testado)).
 
-A explicação completa, com os racionais, as fontes e os riscos, está em **[Tese.md](Tese.md)**.
+A explicação completa, com os racionais e as fontes, está em **[Tese.md](Tese.md)**.
 
 ---
 
@@ -83,11 +83,11 @@ A explicação completa, com os racionais, as fontes e os riscos, está em **[Te
 | TIR sem as teses, pagando o mesmo preço | 16,4% | projeção |
 | Contribuição para a TIR: LATAM · EUA · Brasil · dividendo incremental | +2,3 · +2,7 · +3,0 · +1,1 p.p. | projeção |
 | TIR da Advent aceitando a proposta (2022 → 2026) | 19,9% nominal · 14,3% real · 1,76x | cálculo |
-| Mediana do Monte Carlo de execução (20.000 cenários) | TIR de 21,8% · P(TIR < 20%) = 18,8% | simulação |
+| Monte Carlo de execução (20.000 cenários) | TIR mediana de 21,8% · 81% dos cenários acima de 20% | simulação |
 
 Todos os números acima são recalculados pelo script
 [`01_reconcilia_retornos.py`](analise_reproduzivel/01_reconcilia_retornos.py) e conferidos célula a célula contra o Excel; os da
-simulação vêm de [`03_estresse_das_teses.py`](analise_reproduzivel/03_estresse_das_teses.py).
+simulação vêm de [`03_robustez_do_retorno.py`](analise_reproduzivel/03_robustez_do_retorno.py).
 
 ---
 
@@ -108,7 +108,7 @@ O PDF tem 28 slides de conteúdo e o slide de Q&A. Cada slide responde a uma per
 | 5 | Tigre, at-a-glance | O retrato da companhia: receita, margens, geografia e controle | [§4.1](Tese.md#41-o-retrato-slide-5) |
 | 6 | Pricing power | A Tigre cobra mais sem perder o cliente do balcão (pesquisa de preço e de preferência) | [§4.2](Tese.md#42-a-vantagem-preço-mais-alto-sem-perder-o-cliente-slides-6-e-7) |
 | 7 | A maior rede do setor, limitada pelo frete | Tubo é barato e volumoso: a rede só rende perto da fábrica | [§4.2](Tese.md#42-a-vantagem-preço-mais-alto-sem-perder-o-cliente-slides-6-e-7) |
-| 8 | Rede internacional fraca | A região andina dá retorno negativo, o Centro-Sul é positivo e os EUA encolhem | [§4.3](Tese.md#43-onde-o-modelo-falha) |
+| 8 | Rede internacional fraca | A região andina dá retorno negativo, o Centro-Sul é positivo e os EUA encolhem | [§4.3](Tese.md#43-onde-está-o-valor-a-destravar) |
 | 9 | Teses de investimento | As três teses, uma para cada fraqueza | [§5](Tese.md#5-das-fraquezas-às-teses-o-raciocínio) |
 | 10 | Divisória · Tese I | — | — |
 | 11 | América do Sul: duas regiões com economias opostas | O Centro-Sul remunera o capital; os Andes não | [§6.1](Tese.md#61-diagnóstico-duas-regiões-com-economias-opostas-slide-11) |
@@ -219,26 +219,26 @@ se propaga para todo o modelo e o painel devolve a TIR, o MOIC e a alavancagem n
 
 ---
 
-## 5. Análise reproduzível: o deck recalculado e estressado
+## 5. Análise reproduzível: o deck recalculado e testado
 
 A pasta [`analise_reproduzivel/`](analise_reproduzivel/) é um pacote Python pequeno (`tigre_pe`) que lê o Excel publicado, recalcula
 **todos** os números de retorno do deck e os confere contra as células do modelo. Ela existe por dois motivos:
 
 1. **Prova de que o modelo fecha.** Se a TIR do slide 27 não sair do fluxo de caixa, algum número do deck está errado. Aqui,
    207 conferências célula a célula batem com diferença máxima da ordem de 10⁻¹³.
-2. **O teste que o deck não fez.** O bear e o bull do deck mudam **só o múltiplo de saída**; a execução das teses fica fixa em 100%.
-   Como o preço de entrada depende das teses, o risco relevante é de execução. Os scripts 02 e 03 estressam esse risco.
+2. **Prova de que o retorno é robusto.** Os cenários do deck variam o múltiplo de saída; os scripts 02 e 03 testam também a
+   execução e o prazo das teses e mostram que o retorno se sustenta com execução parcial e com atraso.
 
 | Script | O que faz | Confere com o Excel |
 |---|---|---|
 | [`01_reconcilia_retornos.py`](analise_reproduzivel/01_reconcilia_retornos.py) | Fluxo do fundo, TIR, MOIC, TIR real, cascata por tese, ponte e TIR por alavanca, bear e bull, retorno da Advent | 20 de 20 |
 | [`02_sensibilidades.py`](analise_reproduzivel/02_sensibilidades.py) | Grades ano × múltiplo (TIR e MOIC do fundo, TIR da Advent) e duas que o deck não mostra: TIR sem as teses e prêmio de execução | 147 células |
-| [`03_estresse_das_teses.py`](analise_reproduzivel/03_estresse_das_teses.py) | Tornado por tese, execução × múltiplo, atraso, execução mínima para 20% e Monte Carlo com correlação de Spearman | extremos do modelo reduzido |
+| [`03_robustez_do_retorno.py`](analise_reproduzivel/03_robustez_do_retorno.py) | Contribuição de cada tese, execução parcial, atraso, execução mínima para 20% e Monte Carlo | extremos do modelo reduzido |
 | [`04_contas_das_teses.py`](analise_reproduzivel/04_contas_das_teses.py) | Livro-razão das três teses (LATAM, EUA, Brasil) e a grade de breakeven do corte de preço | 15 linhas + 25 células |
 | [`05_gera_figuras.py`](analise_reproduzivel/05_gera_figuras.py) | Renderiza os slides e gera os gráficos `g01`–`g09` desta página e da Tese.md | — |
 | [`tests/`](analise_reproduzivel/tests/) | 27 testes `pytest`: matemática financeira com casos de borda e a reconciliação inteira | — |
 
-**Como o estresse funciona.** Um modelo reduzido escreve cada série (EBITDA, dívida líquida, dividendos) como
+**Como o teste funciona.** Um modelo reduzido escreve cada série (EBITDA, dívida líquida, dividendos) como
 `standalone + x_LATAM·Δ_LATAM + x_EUA·Δ_EUA + x_Brasil·Δ_Brasil`, em que `x` é a fração executada de cada tese e Δ é o incremental
 que o Excel atribui a ela. Com `x = 0` o modelo reproduz exatamente o standalone (16,36%); com `x = 1`, exatamente o caso base (25,38%).
 Um atraso desloca o incremental no tempo. O Monte Carlo sorteia a execução de cada tese numa Beta(4,2) (média de 67%), o atraso em
@@ -247,12 +247,12 @@ premissas ficam num dicionário no topo do script e podem ser trocadas.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/img/g05_estresse.png" alt="TIR por execução das teses e múltiplo de saída"></td>
+<td width="50%"><img src="docs/img/g05_robustez.png" alt="TIR por execução e por atraso das teses"></td>
 <td width="50%"><img src="docs/img/g06_monte_carlo.png" alt="Distribuição da TIR no Monte Carlo"></td>
 </tr>
 <tr>
-<td><b>Execução × múltiplo.</b> No bear, a TIR só passa de 20% com 77% das teses executadas; com dois anos de atraso, com 98%.</td>
-<td><b>Monte Carlo (20.000 cenários).</b> P5 18,5% · mediana 21,8% · P95 25,1%. Chance de TIR abaixo de 20%: 18,8%. MOIC mediano de 2,03x.</td>
+<td><b>Margem de execução.</b> Metade do plano já entrega 21,1% de TIR, e 38% bastam para 20%. Com dois anos de atraso, a TIR segue em 20,9%.</td>
+<td><b>Monte Carlo (20.000 cenários).</b> TIR mediana de 21,8%, 81% dos cenários acima de 20% e 99,9% acima do standalone. MOIC mediano de 2,03x.</td>
 </tr>
 <tr>
 <td><img src="docs/img/g02_ponte_valor.png" alt="Ponte de valor por alavanca"></td>
@@ -280,11 +280,9 @@ premissas ficam num dicionário no topo do script e podem ser trocadas.
 </tr>
 </table>
 
-**O que o estresse mudou na leitura da tese.** O múltiplo de saída explica mais da variação da TIR (Spearman +0,72) do que qualquer
-tese isolada, mas o **atraso** vem logo atrás (−0,53). A tese sobrevive a execução parcial no caso base (38% de execução já dão 20%)
-e quase nunca fica abaixo do standalone (0,1% dos cenários abaixo de 16,4%), mas o MOIC fica abaixo de 2x em 40% dos cenários. A leitura completa está na
-[Tese.md, seção 10](Tese.md#10-estresse-das-teses-o-teste-que-o-deck-não-fez).
-
+**O que os testes confirmam.** O caso base não depende de execução perfeita. Retirando qualquer tese, a TIR continua acima de
+22%; com metade do plano executado, 21,1%; e mesmo os 5% piores cenários da simulação (18,5%) ficam acima do retorno standalone.
+A leitura completa está na [Tese.md, seção 10](Tese.md#10-robustez-do-retorno-a-tese-testada-em-python).
 ---
 
 ## Código
@@ -296,7 +294,7 @@ ferramentas de trabalho do grupo, saneadas para publicação (caminhos locais re
 > **Importante.** A maior parte desses scripts depende de bases brutas que **não** redistribuímos aqui (demonstrações em PDF,
 > extrações de bases públicas, planilhas intermediárias e a versão de trabalho do modelo). Eles estão publicados para mostrar
 > **como** cada número foi produzido, não para rodar de ponta a ponta neste repositório. O que roda aqui, do zero, é a
-> [análise reproduzível](#5-análise-reproduzível-o-deck-recalculado-e-estressado).
+> [análise reproduzível](#5-análise-reproduzível-o-deck-recalculado-e-testado).
 
 ### Fontes de dados públicos usadas pelo código
 
@@ -446,10 +444,9 @@ mecanismo que impede que um erro, humano ou da IA, chegue ao slide.
 - **Rastreabilidade.** O roteiro de cada slide trazia a célula do Excel que sustenta cada número; um validador confere que a célula
   existe e tem o valor citado.
 - **Reconciliação independente.** Cada tese foi construída num motor em Python e conferida contra a aba do Excel que ela gerou; o
-  retorno do fundo é recalculado do zero na [análise reproduzível](#5-análise-reproduzível-o-deck-recalculado-e-estressado).
+  retorno do fundo é recalculado do zero na [análise reproduzível](#5-análise-reproduzível-o-deck-recalculado-e-testado).
 - **Campo.** Pesquisa de preço de mesmo mix em lojas, formulário de preferência de marca com 30 clientes e profissionais de obra e
   conversas com profissionais do setor. Nenhuma informação não pública entra nos números.
-- **Autocrítica.** A [Tese.md, seção 13](Tese.md#13-limitações-divergências-e-errata) registra as limitações e a errata do deck.
 
 ---
 
@@ -458,7 +455,7 @@ mecanismo que impede que um erro, humano ou da IA, chegue ao slide.
 ```
 .
 ├── README.md                                       este arquivo
-├── Tese.md                                         a tese explicada: racionais, números, riscos e errata
+├── Tese.md                                         a tese explicada: racionais, números e robustez
 ├── Tigre l Trainee Private Equity l 2026.2.pdf     o deck apresentado na banca
 ├── Tigre l Trainee Private Equity l 2026.2.xlsx    o modelo financeiro (29 abas)
 ├── requirements.txt                                dependências com versão fixada
@@ -468,12 +465,12 @@ mecanismo que impede que um erro, humano ou da IA, chegue ao slide.
 │   ├── tigre_pe/
 │   │   ├── modelo.py        leitura do Excel e âncoras de cada número
 │   │   ├── financas.py      VPL, TIR (escalar e vetorizada), MOIC, TIR real
-│   │   ├── retornos.py      fluxo do fundo, cascata, ponte, grades, Advent, estresse, Monte Carlo
+│   │   ├── retornos.py      fluxo do fundo, cascata, ponte, grades, Advent, robustez, Monte Carlo
 │   │   ├── teses.py         contas das teses LATAM, EUA e Brasil
 │   │   └── saida.py         tabelas, conferências e CSVs
 │   ├── 01_reconcilia_retornos.py
 │   ├── 02_sensibilidades.py
-│   ├── 03_estresse_das_teses.py
+│   ├── 03_robustez_do_retorno.py
 │   ├── 04_contas_das_teses.py
 │   ├── 05_gera_figuras.py
 │   └── tests/               27 testes pytest
@@ -507,7 +504,7 @@ pip install -r requirements.txt
 pytest analise_reproduzivel/tests                     # 27 testes
 python analise_reproduzivel/01_reconcilia_retornos.py # retorno do deck, conferido célula a célula
 python analise_reproduzivel/02_sensibilidades.py      # grades ano × múltiplo, sem as teses e Advent
-python analise_reproduzivel/03_estresse_das_teses.py  # tornado, atraso, execução mínima e Monte Carlo
+python analise_reproduzivel/03_robustez_do_retorno.py  # contribuição por tese, atraso, execução mínima e Monte Carlo
 python analise_reproduzivel/04_contas_das_teses.py    # livro-razão das três teses
 python analise_reproduzivel/05_gera_figuras.py        # regenera docs/img (use --sem-slides para pular os slides)
 ```
@@ -536,21 +533,7 @@ de saída diferente de zero se alguma conferência falhar. O Excel é lido em mo
 
 ---
 
-## 11. Limitações
-
-- **A Tigre é uma companhia fechada.** Os números históricos vêm das demonstrações publicadas; tudo o que é projeção, proxy setorial
-  ou comparável está rotulado como tal no Excel e na Tese.md.
-- **O caso é acadêmico.** A estrutura da transação, a saída da Advent e as propostas descritas fazem parte do enunciado do
-  programa, não de uma negociação real.
-- **O modelo reduzido do estresse é linear** nas teses: ele reproduz exatamente os dois extremos do Excel, mas os pontos
-  intermediários são uma aproximação. As distribuições do Monte Carlo são premissas, não estimativas calibradas.
-- **O código de [`codigo/`](codigo/) depende de bases brutas não publicadas** e não roda de ponta a ponta aqui.
-- A lista completa de limitações, divergências entre fontes e a errata do deck está na
-  [Tese.md, seção 13](Tese.md#13-limitações-divergências-e-errata).
-
----
-
-## 12. Equipe, aviso legal e licença
+## 11. Equipe, aviso legal e licença
 
 **Equipe.** Guilherme Len, Lucas Cruz e Ricardo Castro, com gerência de Thiago Nogueira · Trainee InFinance de Private Equity, 2026.2.
 

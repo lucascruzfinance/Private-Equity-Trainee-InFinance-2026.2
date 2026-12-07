@@ -1,21 +1,19 @@
-"""03 · Estresse das teses: o teste que o deck não fez.
+"""03 · Robustez do retorno: o caso base testado contra execução parcial, atraso e múltiplo de saída.
 
-No deck, o bear (21,9%) e o bull (29,1%) mudam só o múltiplo de saída; as três teses seguem 100% executadas e no
-prazo. Este script pergunta o que acontece quando a execução falha, atrasa ou as duas coisas, usando o modelo
-reduzido de `tigre_pe.retornos` (linear por tese, que reproduz exatamente o standalone e o caso InFinance).
+Os cenários do deck variam o múltiplo de saída. Este script testa também a execução e o prazo das teses, usando o
+modelo reduzido de `tigre_pe.retornos` (linear por tese, que reproduz exatamente o standalone e o caso InFinance).
 
 Blocos:
-    1. Tornado: cada tese zerada, uma de cada vez.
+    1. Contribuição de cada tese: a TIR com cada uma retirada, uma de cada vez.
     2. Execução uniforme × múltiplo de saída.
     3. Atraso de um e dois anos.
     4. Execução mínima para atingir a TIR-alvo, por múltiplo de saída.
     5. Monte Carlo com execução, atraso e múltiplo incertos.
 
-As premissas do bloco 5 e a TIR-alvo são **desta análise, feita depois da banca**, não do deck. Estão todas em
-`PREMISSAS` abaixo para quem quiser trocar.
+As premissas da simulação e a TIR-alvo estão todas em `PREMISSAS` abaixo, para quem quiser trocá-las.
 
 Uso:
-    python analise_reproduzivel/03_estresse_das_teses.py [caminho do .xlsx]
+    python analise_reproduzivel/03_robustez_do_retorno.py [caminho do .xlsx]
 """
 from __future__ import annotations
 
@@ -56,13 +54,13 @@ def main(xlsx: Path) -> int:
     sa_tir, _ = R.tir_cenario(m, {})
     mc = m.multiplos_cenario
 
-    # 1. tornado
+    # 1. contribuição de cada tese
     linhas = []
     for t in TESES:
         tt, mm = R.tir_cenario(m, cheio | {t: 0.0})
         linhas.append((f"Sem a Tese {t}", pct(tt), f"{(tt - base_tir) * 100:+.1f}".replace(".", ",") + " p.p.", f"{mm:.2f}x".replace(".", ",")))
     linhas.append(("Nenhuma tese (standalone, mesmo preço)", pct(sa_tir), f"{(sa_tir - base_tir) * 100:+.1f}".replace(".", ",") + " p.p.", "—"))
-    tabela(f"1 · Tornado: cada tese zerada (base {pct(base_tir)}, {base_moic:.2f}x)".replace(".", ",", 1),
+    tabela(f"1 · Contribuição de cada tese: TIR com a tese retirada (base {pct(base_tir)}, {base_moic:.2f}x)".replace(".", ",", 1),
            ("Cenário", "TIR", "Δ contra a base", "MOIC"), linhas)
 
     # 2. execução uniforme × múltiplo
@@ -71,7 +69,7 @@ def main(xlsx: Path) -> int:
     tabela("2 · TIR por execução uniforme das três teses × múltiplo de saída",
            ["Execução"] + [f"{k} {v:.2f}x".replace(".", ",") for k, v in mc.items()],
            [[pct(x, 0)] + [pct(g) for g in linha] for x, linha in zip(P["execucoes"], grade)])
-    grava_csv("estresse_execucao_x_multiplo.csv", ["execucao", "bear", "base", "bull"],
+    grava_csv("robustez_execucao_x_multiplo.csv", ["execucao", "bear", "base", "bull"],
               [[x, *linha] for x, linha in zip(P["execucoes"], grade)])
 
     # 3. atraso

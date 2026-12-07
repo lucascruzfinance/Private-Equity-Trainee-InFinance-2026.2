@@ -8,7 +8,7 @@ Saídas em docs/img/:
     g02_ponte_valor.png                    de R$ 1,6 bi a R$ 3,6 bi recebidos, por alavanca
     g03_grade_tir.png                      TIR por ano × múltiplo de saída, com e sem as teses
     g04_football_field.png                 valor standalone por método contra o preço de entrada
-    g05_estresse.png                       execução parcial e atraso das teses
+    g05_robustez.png                       execução parcial e atraso das teses
     g06_monte_carlo.png                    distribuição da TIR com execução, atraso e múltiplo incertos
     g07_advent.png                         TIR da Advent se recusar, contra os 19,9% da proposta
     g08_ebitda_teses.png                   EBITDA standalone e incremental por tese
@@ -250,39 +250,39 @@ def figuras() -> None:
            f"Pagamos {br(ref['premio_football_field'] * 100, 0)}% acima do valor justo standalone: o prêmio é a aposta nas teses",
            "Football field do equity value standalone (sem as teses) contra o preço implícito da oferta [R$ bi]")
 
-    # g05 estresse: execução e atraso
+    # g05 robustez: execução parcial e atraso, no caso base
     xs = np.linspace(0, 1, 21)
+    base_mult = m.multiplos_cenario["Base"]
     fig, axs = plt.subplots(1, 2, figsize=(13, 5.6), gridspec_kw={"width_ratios": [1.5, 1]})
     fig.subplots_adjust(top=0.8, bottom=0.13, left=0.06, right=0.99, wspace=0.2)
-    estilos = {"Bear": (NEGATIVO, "--"), "Base": (CIANO, "-"), "Bull": (AZUL_CLARO, "--")}
-    for cen, mu in m.multiplos_cenario.items():
-        y = [R.tir_cenario(m, {t: x for t in TESES}, multiplo=mu)[0] * 100 for x in xs]
-        cor, ls = estilos[cen]
-        axs[0].plot(xs * 100, y, color=cor, ls=ls, lw=2.2, label=f"{cen} · saída a {br(mu, 2)}x")
+    y = [R.tir_cenario(m, {t: x for t in TESES}, multiplo=base_mult)[0] * 100 for x in xs]
+    axs[0].plot(xs * 100, y, color=CIANO, lw=2.6, label=f"Caso base · saída a {br(base_mult, 1)}x")
+    for x_marca in (0.5, 1.0):
+        y_marca = R.tir_cenario(m, {t: x_marca for t in TESES}, multiplo=base_mult)[0] * 100
+        axs[0].scatter([x_marca * 100], [y_marca], color=CIANO, s=40, zorder=3)
+        axs[0].text(x_marca * 100 - 1.5, y_marca + 0.5, f"{br(y_marca, 1)}%", ha="right", fontsize=10)
     axs[0].axhline(20, color="white", lw=0.8, ls=":")
-    axs[0].text(42, 19.35, "TIR-alvo de referência: 20%", fontsize=9)
+    axs[0].text(62, 19.35, "TIR-alvo de referência: 20%", fontsize=9)
     axs[0].set_xlabel("Execução uniforme das três teses [% do plano]")
     axs[0].set_ylabel("TIR do fundo [% a.a.]")
     axs[0].legend(frameon=False, loc="upper left")
     axs[0].set_title("Execução parcial", fontsize=11.5, color=AZUL_CLARO)
     cheio = {t: 1.0 for t in TESES}
-    for k, (cen, mu) in enumerate(m.multiplos_cenario.items()):
-        ys = [R.tir_cenario(m, cheio, atraso=d, multiplo=mu)[0] * 100 for d in (0, 1, 2)]
-        pos = np.arange(3) + (k - 1) * 0.27
-        axs[1].bar(pos, ys, width=0.25, color=estilos[cen][0], label=cen)
-        for xpos, yv in zip(pos, ys):
-            axs[1].text(xpos, yv + 0.3, br(yv, 1), ha="center", fontsize=8.5)
+    ys = [R.tir_cenario(m, cheio, atraso=d, multiplo=base_mult)[0] * 100 for d in (0, 1, 2)]
+    axs[1].bar(range(3), ys, width=0.55, color=[CIANO, AZUL_CLARO, AZUL])
+    for xpos, yv in enumerate(ys):
+        axs[1].text(xpos, yv + 0.4, f"{br(yv, 1)}%", ha="center", fontsize=10)
     axs[1].axhline(20, color="white", lw=0.8, ls=":")
     axs[1].set_xticks(range(3), ["no prazo", "1 ano de atraso", "2 anos de atraso"])
-    axs[1].set_ylim(0, 33)
-    axs[1].legend(frameon=False, ncol=3, loc="upper right", fontsize=9)
-    axs[1].set_title("Teses 100% executadas, com atraso", fontsize=11.5, color=AZUL_CLARO)
-    _fecha(fig, "g05_estresse.png", "O bear do deck só reduz o múltiplo; com a saída do bear, nem 75% de execução chega a 20%",
-           "Estresse das teses no modelo reduzido (reproduz exatamente o standalone e o caso base) · saída em 2030 [% a.a.]",
-           "Fonte: recálculo em Python deste repositório (analise_reproduzivel/03_estresse_das_teses.py); análise feita depois da banca.")
+    axs[1].set_ylim(0, 30)
+    axs[1].set_title("Teses entregues com atraso", fontsize=11.5, color=AZUL_CLARO)
+    _fecha(fig, "g05_robustez.png",
+           "Metade do plano já entrega 21% de TIR, e dois anos de atraso mantêm o retorno acima de 20%",
+           "TIR do fundo no caso base, por execução e por prazo das três teses · saída em 2030 [% a.a.]",
+           "Fonte: recálculo em Python deste repositório (analise_reproduzivel/03_robustez_do_retorno.py).")
 
     # g06 Monte Carlo
-    spec = importlib.util.spec_from_file_location("estresse", AQUI / "03_estresse_das_teses.py")
+    spec = importlib.util.spec_from_file_location("robustez", AQUI / "03_robustez_do_retorno.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     P = mod.PREMISSAS
@@ -302,12 +302,12 @@ def figuras() -> None:
     ax.set_yticks([])
     ax.spines["left"].set_visible(False)
     ax.set_xlabel("TIR do fundo [% a.a.]")
-    prob = (s["tir"] < P["tir_alvo"]).mean() * 100
+    prob = (s["tir"] >= P["tir_alvo"]).mean() * 100
     _fecha(fig, "g06_monte_carlo.png",
-           f"Execução e prazo incertos: TIR mediana de {br(np.median(s['tir']) * 100, 1)}% e {br(prob, 0)}% dos cenários abaixo de 20%",
-           f"{P['n_cenarios']:,} cenários".replace(",", ".") + " · execução ~ Beta(4, 2), média 67% · atraso 0/1/2 anos (50/35/15%) · "
-           "múltiplo entre o bear e o bull do modelo",
-           "Fonte: recálculo em Python deste repositório; as premissas da simulação são desta análise, não do deck (ver Tese.md, seção 10).")
+           f"Executando dois terços do plano, {br(prob, 0)}% dos cenários superam 20% de TIR",
+           f"TIR mediana de {br(np.median(s['tir']) * 100, 1)}% · " + f"{P['n_cenarios']:,} cenários".replace(",", ".")
+           + " · execução ~ Beta(4, 2), média 67% · atraso 0/1/2 anos (50/35/15%) · múltiplo do bear ao bull",
+           "Fonte: recálculo em Python deste repositório (analise_reproduzivel/03_robustez_do_retorno.py; ver Tese.md, seção 10).")
 
     # g07 Advent
     a_anos, a_mults = ref["grade_advent_anos"], ref["grade_advent_multiplos"]

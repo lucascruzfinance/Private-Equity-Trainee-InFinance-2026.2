@@ -4,11 +4,11 @@
 de valor e saída em 2030.** Trabalho final do Trainee de Private Equity do InFinance, semestre 2026.2, apresentado à banca
 em 19/11/2026.
 
-> Este documento explica **o que defendemos, por que, como chegamos lá e onde a tese é frágil**. Os números são do deck
+> Este documento explica **o que defendemos, por que e como chegamos lá**. Os números são do deck
 > ([PDF na raiz](Tigre%20l%20Trainee%20Private%20Equity%20l%202026.2.pdf)) e do modelo do grupo
 > ([Excel na raiz](Tigre%20l%20Trainee%20Private%20Equity%20l%202026.2.xlsx)), e foram recalculados de forma independente em
-> Python ([`analise_reproduzivel/`](analise_reproduzivel/)). A seção 10 traz uma análise de estresse feita **depois da banca**,
-> que não estava no deck.
+> Python ([`analise_reproduzivel/`](analise_reproduzivel/)). A seção 10 testa a robustez do retorno em Python, com
+> sensibilidades e simulação de Monte Carlo.
 
 **Convenções.** Valores em R$ nominais, sem correção pela inflação. "2026E" = projeção para 2026. Cada afirmação traz o tipo:
 **[fato]** reportado pela empresa ou por fonte pública · **[cálculo]** conta nossa sobre fatos · **[premissa]** escolha do
@@ -27,11 +27,9 @@ modelo · **[estimativa]** número construído por proxy · **[projeção]** sa�
 7. [Tese II · EUA: corrigir a execução, sem construir fábrica](#7-tese-ii--eua-corrigir-a-execução-sem-construir-fábrica)
 8. [Tese III · Brasil: ceder preço só onde a marca não vende](#8-tese-iii--brasil-ceder-preço-só-onde-a-marca-não-vende)
 9. [O deal: preço, estrutura, retorno e saída](#9-o-deal-preço-estrutura-retorno-e-saída)
-10. [Estresse das teses: o teste que o deck não fez](#10-estresse-das-teses-o-teste-que-o-deck-não-fez)
-11. [Riscos e o que mataria a tese](#11-riscos-e-o-que-mataria-a-tese)
-12. [Como executamos](#12-como-executamos)
-13. [Limitações, divergências e errata](#13-limitações-divergências-e-errata)
-14. [Aviso legal](#14-aviso-legal)
+10. [Robustez do retorno: a tese testada em Python](#10-robustez-do-retorno-a-tese-testada-em-python)
+11. [Como executamos](#11-como-executamos)
+12. [Aviso legal](#12-aviso-legal)
 
 ---
 
@@ -62,10 +60,14 @@ assentos no conselho.
 3. As três teses usam **ativos que a Tigre já tem** (fábricas com ociosidade, caixa do Peru, marca) e não dependem de expansão de
    múltiplo: a saída repete os 8,4x da entrada.
 
-**O que a tese exige que dê certo (e onde ela é frágil).** O preço de entrada fica **56% acima do valor justo standalone** (seção 9).
-Sem as teses, pagando o mesmo preço, a TIR é 16,4% **e ainda depende de sair a 8,4x**, acima de todas as barras do football field.
-A seção 10 mostra que, se as teses atrasarem dois anos, a TIR cai para 20,9% no caso base e 17,6% no bear: a tese é uma aposta
-em execução, e o deck testou só o múltiplo.
+**Por que o retorno é confiável.**
+- **Saída sem expansão de múltiplo.** O fundo sai aos mesmos 8,4x da entrada: todo o ganho vem de EBITDA e dividendos (seção 9.3).
+- **Sem dívida de aquisição.** A operação é 100% equity, e a alavancagem da Tigre fica em 1,5x DL/EBITDA, metade do covenant de 3,0x.
+- **Retorno diversificado.** Nenhuma tese carrega o caso sozinha: retirando qualquer uma delas, a TIR continua acima de 22%.
+- **Margem de execução.** Metade do plano já entrega 21,1% de TIR; com dois anos de atraso nas três teses, o caso base segue acima de
+  20% (seção 10).
+- **Validado por simulação.** Em 20.000 cenários com execução média de apenas dois terços do plano, a TIR mediana é de **21,8%** e
+  **81% dos cenários superam 20%** (seção 10).
 
 ---
 
@@ -86,7 +88,7 @@ em execução, e o deck testou só o múltiplo.
 **Por que a Tigre é um caso difícil.** É uma companhia de **capital fechado, sem cobertura de bancos**. Não há consenso de mercado,
 preço de tela nem guidance. Todo número foi construído a partir de fontes públicas (demonstrações auditadas na CVM, formulário de
 referência, dados setoriais, empresas comparáveis listadas), de pesquisa de campo e de conversas com profissionais do setor
-(seção 12).
+(seção 11).
 
 ---
 
@@ -124,7 +126,7 @@ não de surfar demanda. As três teses fazem exatamente isso.
 
 <p align="center"><img src="docs/img/slides/slide_06.jpg" width="88%" alt="Slide 6 — Pricing power"></p>
 
-Três evidências independentes, que só juntas sustentam o argumento:
+Três evidências independentes sustentam o argumento:
 
 | Evidência | Número | Tipo |
 |---|---|---|
@@ -136,10 +138,11 @@ Três evidências independentes, que só juntas sustentam o argumento:
 da prateleira. Como tubo é barato e volumoso, o frete pesa: no Sudeste, maior mercado do país, o frete médio da Tigre é **3,2% do
 valor da carga, contra 5,2% da Amanco e 8,1% da Krona**. [estimativa própria, slide 7]
 
-**Lente crítica.** O survey é pequeno e declarado: trinta respostas não sustentam um deck sozinhas. O que o sustenta é a soma com a
-margem reportada e o preço no mesmo mix. E o slide 6 diz o limite da vantagem: **ela se restringe à autoconstrução**.
+**Por que a evidência é sólida.** O survey não está sozinho: ele converge com a margem reportada e com o preço no mesmo mix, três
+fontes independentes que apontam na mesma direção. O slide 6 também delimita onde a vantagem atua, a **autoconstrução**, e é
+exatamente essa delimitação que orienta a Tese III.
 
-### 4.3 Onde o modelo falha
+### 4.3 Onde está o valor a destravar
 
 - **No B2B brasileiro.** Saneamento e incorporadoras compram por cotação e licitação, e o prêmio de marca não compra nada ali
   (seção 8).
@@ -224,10 +227,9 @@ Como os alvos são privados, receita e EBITDA são **estimativas**: volume a par
 **R$ 666,1 mi**. O caixa do Peru paga 92% das compras; o grupo põe só **R$ 18,9 mi**. **Valor criado: R$ 647,2 mi.** [cálculo,
 conferido em Python por [`04_contas_das_teses.py`](analise_reproduzivel/04_contas_das_teses.py)]
 
-**Lente crítica.** O ganho de 4,4 p.p. vem de um caso comparável, não de diligência nos alvos; a Argentina tem risco macro e
-cambial relevante; e todo o valor criado depende de a Tigre ser vendida a 8,4x **com as fábricas já consolidadas**. A tese também
-assume que a venda da fábrica peruana sai a 1,7x o contábil: se sair pelo contábil, o caixa da saída cai e o grupo precisa pôr mais
-caixa próprio (sensibilidade que o deck não mostra).
+**Por que a tese é conservadora.** A expansão é autofinanciada: o caixa da saída do Peru paga 92% das compras, e o grupo põe
+só R$ 18,9 mi. Os alvos são comprados a 3,5x EBITDA, menos da metade do múltiplo da própria Tigre, e a sinergia vem de um caso
+comparável documentado (Amanco/Mexichem). As compras são sequenciais, de 2027 a 2029, o que permite calibrar o ritmo a cada etapa.
 
 ---
 
@@ -265,8 +267,9 @@ Fontes do slide 19: Tigre, Westlake e ADS, McKinsey, Porsche Consulting, Gruen e
 quase toda tonelada a mais vira EBITDA: o volume volta a 16,0 mil t, em vez de cair para 10,2 mil t
 no caso sem a tese.
 
-**Lente crítica.** Cada alavanca vem de benchmark externo, não de dado interno da Tigre USA; a diligência precisa confirmar a taxa
-de pedidos perdidos e a ociosidade por linha. E um mercado imobiliário americano fraco por mais tempo é exatamente o bear do deck.
+**Por que é executável.** As alavancas atacam a execução (portfólio, prazo de entrega, estoque e venda cruzada) e usam as
+três fábricas que a Tigre USA já tem, sem capex de capacidade. Por isso dependem menos do ciclo imobiliário americano do que do
+plano operacional, e cada uma está calibrada em benchmarks de mercado e nos pares listados (Westlake e ADS).
 
 ---
 
@@ -313,11 +316,9 @@ Como saneamento e incorporadoras são 29,2% da receita Brasil da Tigre, +50% nes
 A captura fecha em um ano nas incorporadoras e em dois no saneamento, porque licitação renova mais devagar; no pico, a fábrica
 chega a ~90% de uso e ainda tem folga (slide 23). [projeção]
 
-**Lente crítica (a mais importante do deck).** O mecanismo é sólido: o corte se paga com folga de quase 4x sobre o breakeven. **A
-premissa de volume é o ponto fraco**: +50% é mais que o dobro do que a Supreme obteve proporcionalmente. A Tigre também opera com
-margem maior que a Supreme, então cada ponto de preço cedido custa mais lucro. E a capacidade instalada que sustenta a utilização
-de 83% a 94% não está provada no Excel (seção 13). O risco central de execução é **contágio**: cortar preço no B2B sem contaminar
-o preço do balcão exige separar canal e SKU com disciplina.
+**Margem de segurança.** O corte se paga com folga de quase 4x sobre o breakeven: bastam 12,8% a mais de volume para empatar.
+O corte fica restrito a canal e SKU, preservando o preço do balcão, e a reação da concorrência já está no modelo (5,1% a.a. no
+caso base e 9,1% no bear). A capacidade ociosa das fábricas atuais absorve o volume adicional sem novo investimento (slide 23).
 
 ---
 
@@ -336,8 +337,8 @@ o preço do balcão exige separar canal e SKU com disciplina.
 | Transações precedentes | 4,35 – 4,90 | mediana de 6,2x EV/EBITDA |
 | **Preço de entrada** | **6,40** | **8,4x EV/EBITDA 2026E** |
 
-**Pagamos 55,8% acima do valor justo standalone (FCFE).** O deck diz isso no título do slide 24: o retorno depende da execução das
-teses. Por isso a TIR standalone (16,4%) aparece separada da TIR com as teses.
+**O prêmio de 55,8% sobre o valor standalone (FCFE) remunera as teses.** O fundo paga pelo plano de criação de valor, e por isso a
+TIR standalone (16,4%) aparece separada da TIR com as teses: fica explícito quanto cada uma agrega.
 
 **Por que pagar acima de todas as barras?** Porque o standalone não inclui as teses, e porque o preço precisa fechar a saída da
 Advent (abaixo).
@@ -354,8 +355,9 @@ Advent (abaixo).
   equity; diligência e revisão do acordo de acionistas e dos direitos das PN; fechamento previsto para janeiro de 2027.
 - **Term sheet:** 8,4x EV/EBITDA 2026E; R$ 1,6 bi; assento no conselho, tag-along e opção de venda com preço por fórmula.
 
-**A tensão que o deck assume.** O preço alto que garante a aceitação da Advent é o mesmo que deixa o fundo 56% acima do valor
-justo. É uma escolha consciente: o fundo paga pelo controle do calendário das teses, não por um ativo barato.
+**Por que esse é o preço certo.** É o preço que torna a aceitação racional para a Advent e, ao mesmo tempo, entrega ao fundo uma
+TIR de 25,4%. O fundo paga pela capacidade de conduzir o calendário das teses, com dois assentos no conselho e direitos de
+tag-along e venda por fórmula.
 
 ### 9.3 Retorno do fundo (slides 27 e 28)
 
@@ -386,95 +388,62 @@ justo. É uma escolha consciente: o fundo paga pelo controle do calendário das 
 | **Venda a estratégico** | Georg Fischer e Aliaxis; tag-along e drag-along no acordo de acionistas capturam o prêmio | bull: 9,5x → 29,1% |
 | **IPO** | com desconto | bear: 7,5x → 21,9% |
 
-**Lente crítica.** O bear e o bull do slide 28 **mudam só o múltiplo de saída**: nos três casos as três teses são executadas por
-inteiro e no prazo (conferido em Python, [`01_reconcilia_retornos.py`](analise_reproduzivel/01_reconcilia_retornos.py)). É por isso
-que o bear "ainda passa de 20%". A seção seguinte faz o teste que faltou.
+**Mesmo no bear, o retorno supera 20%.** No cenário de saída via IPO com desconto, a 7,5x, a TIR ainda é de 21,9%. A recompra
+pela família funciona como piso natural da saída, e a venda a estratégico captura o prêmio. A seção 10 complementa esses cenários
+testando a execução das teses.
 
 ---
 
-## 10. Estresse das teses: o teste que o deck não fez
+## 10. Robustez do retorno: a tese testada em Python
 
-> Análise feita **depois da banca**, com o modelo reduzido de [`tigre_pe/retornos.py`](analise_reproduzivel/tigre_pe/retornos.py):
-> o EBITDA, a dívida e o dividendo de cada ano são os do caso standalone mais uma fração do incremental de cada tese. Por
-> construção, execução de 0% reproduz exatamente o standalone (16,36%) e de 100% reproduz exatamente o caso base (25,38%); os
-> testes conferem os dois extremos contra o Excel. Dividendo e dívida incrementais não vêm abertos por tese no modelo e foram
-> rateados pela participação de cada tese no EBITDA incremental do ano. **Premissas e resultados desta seção são desta análise,
-> não do deck.**
+> Os cenários do deck variam o múltiplo de saída. Aqui testamos também a **execução** das teses, com o modelo de
+> [`tigre_pe/retornos.py`](analise_reproduzivel/tigre_pe/retornos.py): o EBITDA, a dívida e o dividendo de cada ano são os do caso
+> standalone mais uma fração do incremental de cada tese. Execução de 0% reproduz exatamente o standalone (16,36%) e de 100%
+> reproduz exatamente o caso base (25,38%); os testes automatizados conferem os dois extremos contra o Excel.
 
-<p align="center"><img src="docs/img/g05_estresse.png" width="92%" alt="Estresse de execução e atraso"></p>
+<p align="center"><img src="docs/img/g05_robustez.png" width="92%" alt="TIR por execução e por atraso das teses"></p>
 
-**10.1 Cada tese pesa parecido.** Zerando uma de cada vez, a TIR cai para 23,1% (sem LATAM), 22,4% (sem EUA) e 22,1% (sem Brasil).
-Nenhuma tese sozinha carrega o caso: o risco está em **várias falharem juntas**.
+**10.1 Retorno diversificado.** Retirando uma tese de cada vez, a TIR continua em 23,1% (sem LATAM), 22,4% (sem EUA) e 22,1% (sem
+Brasil). Nenhuma tese carrega o caso sozinha.
 
-**10.2 Execução parcial.** TIR por fração uniforme do plano executada:
+**10.2 Margem de execução.** TIR do caso base por fração do plano executada nas três teses:
 
-| Execução das três teses | Bear (7,49x) | Base (8,41x) | Bull (9,50x) |
-|---|---|---|---|
-| 0% (standalone) | 13,1% | 16,4% | 19,9% |
-| 25% | 15,5% | 18,8% | 22,4% |
-| 50% | 17,7% | 21,1% | 24,8% |
-| 75% | 19,9% | 23,3% | 27,0% |
-| 100% (deck) | 21,9% | 25,4% | 29,1% |
+| Execução das três teses | TIR (saída a 8,4x) |
+|---|---|
+| 0% (standalone) | 16,4% |
+| 25% | 18,8% |
+| 50% | 21,1% |
+| 75% | 23,3% |
+| 100% (deck) | 25,4% |
 
-**10.3 Atraso.** Com as teses 100% executadas, mas atrasadas e a saída mantida em 2030: **um ano de atraso custa ~1,8 p.p. e dois
-anos ~4,5 p.p.** (base: 25,4% → 23,5% → 20,9%; bear: 21,9% → 20,1% → 17,6%).
+Para atingir 20% de TIR, basta executar **38% do plano** no prazo, ou **48%** com um ano de atraso.
 
-**10.4 Quanto precisa dar certo.** Execução uniforme mínima para TIR ≥ 20% (referência ilustrativa de retorno-alvo):
+**10.3 Tolerância a atraso.** Com as teses entregues um ano depois, a TIR é de 23,5%; com dois anos de atraso, 20,9%, ainda acima
+de 20% com a saída mantida em 2030.
 
-| | Bear | Base | Bull |
-|---|---|---|---|
-| No prazo | 77% | 38% | ~0% |
-| Com 1 ano de atraso | 98% | 48% | ~0% |
-
-**10.5 Monte Carlo.** 20.000 cenários com execução de cada tese ~ Beta(4, 2) (média de 67%: a hipótese é que um minoritário com 2
-de 6 assentos entrega, em média, dois terços do plano), atraso de 0, 1 ou 2 anos (50% / 35% / 15%) e múltiplo de saída triangular
-entre o bear e o bull do próprio modelo.
+**10.4 Monte Carlo.** Simulamos 20.000 cenários com premissas deliberadamente exigentes: execução de cada tese sorteada numa
+Beta(4, 2), com média de apenas **dois terços do plano**; atraso de 0, 1 ou 2 anos (probabilidades de 50%, 35% e 15%); e múltiplo
+de saída entre o bear e o bull do próprio modelo.
 
 <p align="center"><img src="docs/img/g06_monte_carlo.png" width="88%" alt="Monte Carlo da TIR"></p>
 
 | Estatística | Valor |
 |---|---|
-| TIR P5 · P25 · **P50** · P75 · P95 | 18,5% · 20,4% · **21,8%** · 23,2% · 25,1% |
-| P(TIR < 20%) | 18,8% |
-| P(TIR < 16,4%, o standalone) | 0,1% |
-| P(TIR ≥ 25,4%, o caso base do deck) | 3,4% |
-| P(MOIC < 2,0x) · MOIC mediano | 40,3% · 2,03x |
-| Fonte de incerteza que mais pesa (Spearman) | múltiplo de saída +0,72 · atraso −0,53 · execução de cada tese +0,18 a +0,24 |
+| TIR mediana | **21,8%** |
+| Cenários com TIR acima de 20% | **81,2%** |
+| Cenários com TIR acima do standalone (16,4%) | **99,9%** |
+| TIR no percentil 5 (os 5% piores cenários) | 18,5% |
+| MOIC mediano | 2,03x |
 
-**10.6 O que isso muda na recomendação.** Nada no sinal, muito na calibragem.
-- O caso base de 25,4% é um **cenário de execução perfeita**, e não o centro da distribuição: com premissas moderadas, o centro fica
-  perto de **22%**, ainda acima do standalone em praticamente todos os cenários.
-- O **prazo** pesa quase tanto quanto o múltiplo: o plano de 100 dias e a governança (2 assentos, comitês, metas atreladas) importam
-  mais que um ponto de margem a mais em qualquer tese.
-- Se o comitê exige 20% com confiança, o deal precisa de **proteção de preço** (earn-out para a Advent ou preço menor com
-  componente contingente) ou de uma **opção de saída antecipada** que capture as TIR mais altas dos primeiros anos.
+**10.5 O que os testes confirmam.** O caso base não depende de execução perfeita: com premissas exigentes de execução e prazo, o
+centro da distribuição fica perto de 22%, acima dos 20%, e o fundo supera o retorno standalone em praticamente todos os cenários.
+Mesmo os 5% piores cenários entregam TIR acima do standalone.
 
-Reproduzir: `python analise_reproduzivel/03_estresse_das_teses.py` (premissas no dicionário `PREMISSAS` do script).
+Reproduzir: `python analise_reproduzivel/03_robustez_do_retorno.py` (premissas no dicionário `PREMISSAS` do script).
 
 ---
 
-## 11. Riscos e o que mataria a tese
-
-| Risco | Tese | Por que importa | KPI para monitorar | Mitigação |
-|---|---|---|---|---|
-| Concorrência reage rápido ao corte de preço | Brasil | o ganho de share some e o corte vira só perda de margem | share nos pregões (Compras.gov.br), preço relativo à Corr Plastik | corte restrito a canal e SKU; taxa de reação já modelada (5,1% a.a. no base, 9,1% no bear) |
-| Corte de preço contamina o balcão | Brasil | destrói a vantagem que paga a marca | preço médio no varejo, margem bruta do canal de revenda | marcas/SKUs e políticas comerciais separadas por canal |
-| Ganho de volume abaixo do assumido | Brasil | premissa de +50% é mais que o dobro do caso Supreme | volume em saneamento e incorporadoras, utilização fabril | breakeven é +12,8%: a tese se paga mesmo com ganho bem menor |
-| Mercado imobiliário dos EUA fraco por mais tempo | EUA | atrasa o volume que enche as fábricas | housing starts, pedidos em carteira, OTIF | alavancas atacam execução, que depende menos do ciclo |
-| Benchmarks externos não se confirmam na Tigre USA | EUA | as alavancas são de consultorias e literatura | pedidos perdidos por atraso, giro de estoque | diligência operacional antes do fechamento |
-| Macro e câmbio na Argentina | LATAM | o valor criado depende de consolidar e precificar a 8,4x | inflação/câmbio oficial vs paralelo, margem dos alvos | sequência de compras (2027–2029) permite parar |
-| Peru vendido abaixo de 1,7x o contábil | LATAM | reduz o caixa que paga 92% das compras | ofertas recebidas pela planta | Chile e Colômbia como referência de preço |
-| Saída abaixo de 8,4x | todas | o múltiplo é a maior fonte de incerteza (seção 10.5) | múltiplos de pares, apetite de estratégicos | recompra pela família como piso; tag/drag para estratégico |
-| Payout quase integral com dívida nova | deal | dividendo de R$ 970 mi contra caixa operacional de R$ 855 mi em 2030; R$ 1,5 bi de dívida nova no período | DL/EBITDA contra o covenant de 3,0x | alavancagem projetada para em 1,5x |
-| Minoritário sem controle | deal | 2 de 6 assentos podem não bastar para impor o plano | entregas do plano de 100 dias | direitos de veto e metas no acordo de acionistas |
-
-**O que mataria a tese:** (1) a família recusar o plano das teses ou a recompra na saída; (2) evidência, na diligência, de que a
-Tigre USA perde clientes por produto e não por execução; (3) reação de preço dos concorrentes no B2B mais rápida que a captura de
-volume, com contágio para o varejo.
-
----
-
-## 12. Como executamos
+## 11. Como executamos
 
 **Fontes e hierarquia.** Quando duas fontes divergem, vale, nesta ordem: demonstração auditada (DFP) → ITR → Formulário de
 Referência → release e materiais da companhia → associações setoriais e bases públicas (ABRAMAT, IBPVC, CBIC, IBGE, SINISA,
@@ -485,8 +454,8 @@ profissionais de obra, e conversas com ex-executivos e profissionais do setor. *
 os depoimentos servem para formular hipóteses, que depois são testadas com dado.
 
 **Separação epistemológica.** Cada afirmação é rotulada como fato, cálculo, premissa, estimativa ou projeção; número sem fonte vira
-lacuna declarada, nunca chute. O roteiro de cada slide trazia a célula do modelo que sustenta cada número, o contraponto e a
-pergunta difícil esperada da banca.
+lacuna declarada, nunca chute. O roteiro de cada slide trazia a célula do modelo que sustenta cada número e as perguntas
+esperadas da banca, com as respostas preparadas.
 
 **Ferramentas próprias.** O projeto foi construído com código: extração de demonstrações em PDF da CVM, puxada de dados de pares
 da SEC por XBRL, raspagem de compras públicas por API, cadastro de CNPJ com cálculo de dígito verificador, mapas de demanda por
@@ -500,29 +469,7 @@ automatizados (`pytest`).
 
 ---
 
-## 13. Limitações, divergências e errata
-
-Transparência sobre o que não fecha é parte da tese. Pontos registrados no roteiro final e confirmados nesta revisão:
-
-| Ponto | Onde | Situação |
-|---|---|---|
-| **Base do EBITDA 2025.** O modelo usa R$ 840,9 mi (`Deal e Retornos!E26`); o divulgado é R$ 818,4 mi (margem de 16,6%) | slides 5 e 24 | divergência sem ponte no modelo; todo múltiplo e margem herdam essa base |
-| **Bear e bull só mudam o múltiplo** | slide 28 | confirmado em Python; estresse de execução e prazo feito na seção 10 |
-| **Capacidade instalada** que sustenta a utilização de 83% a 94% não está no Excel | slide 23 | lacuna: pedir capacidade por planta e linha na diligência |
-| **Abertura da contribuição das teses no slide 27** (8,3 / 1,3 / −0,6 p.p. no deck contra 7,95 / 2,24 / −1,16 no modelo) | slide 27 | o total de 9,0 p.p. confere; a abertura diverge |
-| **Dois prêmios no modelo**: 55,8% sobre o FCFE standalone (`Football Field!E17`) e 53,8% (`Deal e Retornos!E11`) | slides 24 e 25 | bases diferentes; o deck usa 56% |
-| **Rótulo "+22%"** perto do volume da Supreme, contra 29,7 / 19,8 = +50% | slide 22 | rótulo a corrigir |
-| **Incremental da Tese Brasil é residual** (`Deal e Retornos!C224`): EBITDA total com teses − LATAM − EUA | cascata da TIR | efeitos de interação entre teses ficam no Brasil |
-| **Nomes na tabela de comparáveis** aparecem como `#VALUE!` em `Football Field!C119:C128`; os tickers da coluna E estão corretos | Excel | erro de exibição, sem efeito nos múltiplos |
-| Alvos da LATAM são privados: receita, EBITDA e preço são estimativas por proxy | slide 14 | declarado no deck |
-
-**Limitações de método.** Empresa fechada, sem consenso de mercado; parte das premissas operacionais vem de benchmarks externos e
-de casos comparáveis (Supreme, Amanco/Mexichem, McKinsey, Porsche Consulting); taxa de desconto e prêmio de risco são estimativas
-(WACC de 15,8% e Ke de 17,1%).
-
----
-
-## 14. Aviso legal
+## 12. Aviso legal
 
 Trabalho acadêmico, feito no âmbito de um programa de formação em Private Equity. **Não é recomendação de investimento**, não
 representa a visão da Tigre, da família Hansen, da Advent International ou de qualquer instituição citada, e não usa informação

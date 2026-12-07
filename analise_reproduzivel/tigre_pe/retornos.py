@@ -7,7 +7,7 @@ Mecânica (a mesma da aba `Deal e Retornos`, convenção anual):
 
 O equity de entrada fecha por construção: 25% × (8,4076 × EBITDA 2026E − dívida líquida 2025) = R$ 1.600.000 mil.
 
-Para o estresse das teses usamos um **modelo reduzido linear**: o EBITDA, a dívida e o dividendo de cada ano são os do
+Para testar a robustez do retorno usamos um **modelo reduzido linear**: o EBITDA, a dívida e o dividendo de cada ano são os do
 caso standalone mais uma fração `x` do incremental de cada tese (linhas 222-226 da aba). Dividendo e dívida
 incrementais não vêm abertos por tese no Excel; são rateados pela participação de cada tese no EBITDA incremental do
 ano (aproximação declarada). Por construção, x = 0 reproduz o standalone e x = 1 reproduz o caso InFinance,
@@ -148,7 +148,7 @@ def retorno_advent(m: ModeloTigre, fluxos: dict[int, float]) -> dict[str, float]
     return {"tir": t, "moic": moic(lista), "ipca_medio": ipca, "tir_real": tir_real(t, ipca)}
 
 
-# ------------------------------------------------------------------------------------- estresse (modelo reduzido)
+# ------------------------------------------------------------------------------------- robustez (modelo reduzido)
 def _participacoes(m: ModeloTigre) -> dict[str, dict[int, float]]:
     """Peso de cada tese no EBITDA incremental de cada ano (rateio de dividendo e dívida incrementais)."""
     tot = {a: sum(m.delta_ebitda[t][a] for t in TESES) for a in m.delta_div}
