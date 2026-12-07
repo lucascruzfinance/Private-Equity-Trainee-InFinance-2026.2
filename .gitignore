@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Saídas locais da análise reproduzível (CSV regeráveis com os scripts 01 a 04)
+analise_reproduzivel/saidas/

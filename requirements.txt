@@ -1,0 +1,19 @@
+# Python >= 3.11 (testado em 3.14.10, Windows 11). Versões fixadas no ambiente em que os resultados foram gerados.
+
+# --- analise_reproduzivel/ (roda só com o Excel e o PDF da raiz) ---
+openpyxl==3.1.5
+numpy==2.4.4
+scipy==1.17.1
+matplotlib==3.10.8
+pymupdf==1.28.2
+pytest==9.1.1
+
+# --- codigo/ (scripts do projeto de trabalho; dependem de dados não redistribuídos aqui) ---
+pandas==3.0.2
+pdfplumber==0.11.10
+pypdf==7.1.1
+requests==2.33.1
+plotly==6.7.0
+pyproj==3.8.0
+shapely==2.2.0
+# geopandas, folium e reportlab também são usados por mapas e relatórios em PDF de codigo/
