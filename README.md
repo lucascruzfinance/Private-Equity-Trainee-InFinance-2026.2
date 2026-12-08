@@ -9,14 +9,13 @@
 </p>
 
 Este repositório é a versão pública da tese que defendemos na banca do programa de Trainee de Private Equity da InFinance
-(2º semestre de 2026). Ele reúne o deck apresentado, o modelo em Excel, um documento que explica o raciocínio por trás de cada
+(2º semestre de 2026). Ele reúne o deck apresentado, um documento que explica o raciocínio por trás de cada
 slide e o código que usamos para coletar dados, construir as teses e conferir os números. Há também uma **análise reproduzível**
-que recalcula em Python todos os retornos do deck a partir do Excel e acrescenta testes de robustez do retorno, com sensibilidades e simulação de Monte Carlo.
+que recalcula em Python todos os retornos do deck a partir do modelo em Excel do grupo (não publicado neste repositório) e acrescenta testes de robustez do retorno, com sensibilidades e simulação de Monte Carlo.
 
 | Quero... | Vá para |
 |---|---|
 | ver a apresentação (28 slides + Q&A) | [`Tigre l Trainee Private Equity l 2026.2.pdf`](Tigre%20l%20Trainee%20Private%20Equity%20l%202026.2.pdf) |
-| abrir o modelo financeiro (29 abas) | [`Tigre l Trainee Private Equity l 2026.2.xlsx`](Tigre%20l%20Trainee%20Private%20Equity%20l%202026.2.xlsx) |
 | entender a tese, os racionais e as evidências | [`Tese.md`](Tese.md) |
 | recalcular os números e testar a robustez | [`analise_reproduzivel/`](analise_reproduzivel/) |
 | ver as ferramentas que construímos | [`codigo/`](codigo/) · seção [Código](#código) |
@@ -221,7 +220,7 @@ se propaga para todo o modelo e o painel devolve a TIR, o MOIC e a alavancagem n
 
 ## 5. Análise reproduzível: o deck recalculado e testado
 
-A pasta [`analise_reproduzivel/`](analise_reproduzivel/) é um pacote Python pequeno (`tigre_pe`) que lê o Excel publicado, recalcula
+A pasta [`analise_reproduzivel/`](analise_reproduzivel/) é um pacote Python pequeno (`tigre_pe`) que lê o modelo em Excel do grupo, recalcula
 **todos** os números de retorno do deck e os confere contra as células do modelo. Ela existe por dois motivos:
 
 1. **Prova de que o modelo fecha.** Se a TIR do slide 27 não sair do fluxo de caixa, algum número do deck está errado. Aqui,
@@ -457,11 +456,10 @@ mecanismo que impede que um erro, humano ou da IA, chegue ao slide.
 ├── README.md                                       este arquivo
 ├── Tese.md                                         a tese explicada: racionais, números e robustez
 ├── Tigre l Trainee Private Equity l 2026.2.pdf     o deck apresentado na banca
-├── Tigre l Trainee Private Equity l 2026.2.xlsx    o modelo financeiro (29 abas)
 ├── requirements.txt                                dependências com versão fixada
 ├── LICENSE                                         MIT (código)
 │
-├── analise_reproduzivel/                           roda do zero contra o Excel publicado
+├── analise_reproduzivel/                           roda contra o modelo em Excel (não publicado)
 │   ├── tigre_pe/
 │   │   ├── modelo.py        leitura do Excel e âncoras de cada número
 │   │   ├── financas.py      VPL, TIR (escalar e vetorizada), MOIC, TIR real
@@ -491,7 +489,7 @@ mecanismo que impede que um erro, humano ou da IA, chegue ao slide.
 
 ## 9. Como rodar
 
-Requer Python 3.11 ou superior (os testes foram rodados em 3.14) e o `.xlsx` na raiz do repositório.
+Requer Python 3.11 ou superior (os testes foram rodados em 3.14) e uma cópia do modelo em Excel, que não está publicado neste repositório: coloque-a na raiz com o nome `Tigre l Trainee Private Equity l 2026.2.xlsx`.
 
 ```bash
 git clone https://github.com/lucascruzfinance/Private-Equity-Trainee-InFinance-2026.2.git

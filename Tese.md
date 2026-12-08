@@ -6,7 +6,7 @@ em 19/11/2026.
 
 > Este documento explica **o que defendemos, por que e como chegamos lá**. Os números são do deck
 > ([PDF na raiz](Tigre%20l%20Trainee%20Private%20Equity%20l%202026.2.pdf)) e do modelo do grupo
-> ([Excel na raiz](Tigre%20l%20Trainee%20Private%20Equity%20l%202026.2.xlsx)), e foram recalculados de forma independente em
+> (Excel, não publicado neste repositório), e foram recalculados de forma independente em
 > Python ([`analise_reproduzivel/`](analise_reproduzivel/)). A seção 10 testa a robustez do retorno em Python, com
 > sensibilidades e simulação de Monte Carlo.
 
